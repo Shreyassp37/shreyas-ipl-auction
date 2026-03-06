@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Shreyas Auction 2026 — Home{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">🏏 IPL Auction Simulator 2026</div>
+  <h1 class="hero-title">SHREYAS'S<br>AUCTION</h1>
+  <p class="hero-sub">Simulation · Strategy · Glory</p>
+  <p class="hero-desc">The most complete IPL auction simulation. Browse real player data, build your dream squad, outbid rivals, and dominate the league.</p>
+  <div class="hero-cta">
+    <a href="/auction" class="btn btn-gold">🔨 Start Auction</a>
+    <a href="/players" class="btn btn-outline">📋 Player Database</a>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hs-val">{{ stats.total_players }}+</div>
+      <div class="hs-lbl">Real Players</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hs-val">{{ stats.total_teams }}</div>
+      <div class="hs-lbl">IPL Teams</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hs-val">{{ stats.auctions_held }}</div>
+      <div class="hs-lbl">Auctions Run</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hs-val">2026</div>
+      <div class="hs-lbl">Season</div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider"/>
+
+<!-- FEATURES -->
+<section class="featured-section">
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.25rem;margin-bottom:3rem;">
+    <div class="card card-pad" style="border-left:3px solid var(--gold);">
+      <div style="font-size:1.8rem;margin-bottom:.6rem;">🗄️</div>
+      <div style="font-family:'Bebas Neue';font-size:1.3rem;color:var(--gold);margin-bottom:.4rem;">Player Database</div>
+      <div style="font-size:.88rem;color:var(--muted);line-height:1.55;">Browse {{ stats.total_players }}+ real IPL players with full stats, jersey numbers, nationalities and base prices.</div>
+    </div>
+    <div class="card card-pad" style="border-left:3px solid var(--green);">
+      <div style="font-size:1.8rem;margin-bottom:.6rem;">🔨</div>
+      <div style="font-family:'Bebas Neue';font-size:1.3rem;color:var(--green);margin-bottom:.4rem;">Live Auction</div>
+      <div style="font-size:.88rem;color:var(--muted);line-height:1.55;">Real-time bidding against CPU teams. RTM cards, bid wars, budget warnings and squad balance tracking.</div>
+    </div>
+    <div class="card card-pad" style="border-left:3px solid #60a5fa;">
+      <div style="font-size:1.8rem;margin-bottom:.6rem;">🏟️</div>
+      <div style="font-family:'Bebas Neue';font-size:1.3rem;color:#60a5fa;margin-bottom:.4rem;">Team Dashboard</div>
+      <div style="font-size:.88rem;color:var(--muted);line-height:1.55;">View all 10 IPL franchises with their full squads, budgets, titles and squad composition.</div>
+    </div>
+    <div class="card card-pad" style="border-left:3px solid var(--purple);">
+      <div style="font-size:1.8rem;margin-bottom:.6rem;">📊</div>
+      <div style="font-family:'Bebas Neue';font-size:1.3rem;color:var(--purple);margin-bottom:.4rem;">Analytics</div>
+      <div style="font-size:.88rem;color:var(--muted);line-height:1.55;">Full auction history, spending breakdowns, and player price trends across all simulation runs.</div>
+    </div>
+  </div>
+
+  <!-- TOP PLAYERS -->
+  <h2 class="section-title">⭐ TOP PLAYERS</h2>
+  <div class="player-grid">
+    {% for p in top_players %}
+    {% set flags = {'India':'🇮🇳','Australia':'🇦🇺','England':'🏴󠁧󠁢󠁥󠁮󠁧󠁿','South Africa':'🇿🇦','New Zealand':'🇳🇿','West Indies':'🌴','Afghanistan':'🇦🇫','Sri Lanka':'🇱🇰','Pakistan':'🇵🇰','Zimbabwe':'🇿🇼','Singapore':'🇸🇬'} %}
+    {% set role_bg = {'bat':'#14532d','bowl':'#1e3a8a','all':'#581c87','wk':'#7f1d1d'} %}
+    {% set role_text = {'bat':'#4ade80','bowl':'#60a5fa','all':'#c084fc','wk':'#f87171'} %}
+    {% set stars = '⭐⭐⭐⭐⭐' if p.base_price >= 175 else ('⭐⭐⭐⭐' if p.base_price >= 120 else ('⭐⭐⭐' if p.base_price >= 70 else '⭐⭐')) %}
+    <a href="/player/{{ p.id }}" class="player-mini-card">
+      <div class="pmc-jersey" style="background:linear-gradient(160deg,{{ role_bg[p.role] }},#000);border:1px solid {{ role_text[p.role] }}44;">
+        <div class="pmc-jnum">{{ p.jersey_number }}</div>
+        <div class="pmc-jflag">{{ flags.get(p.nationality,'🌐') }}</div>
+      </div>
+      <div class="pmc-name">{{ p.name }}</div>
+      <div class="pmc-role"><span class="role-badge role-{{ p.role }}">{{ p.role|upper }}</span></div>
+      <div style="font-size:.72rem;color:var(--muted);margin-bottom:.2rem;">{{ p.nationality }}</div>
+      <div class="pmc-price">₹{{ p.base_price // 10 }} Cr</div>
+      <div class="stars" style="font-size:.75rem;margin-top:.2rem;">{{ stars }}</div>
+    </a>
+    {% endfor %}
+  </div>
+
+  <div style="text-align:center;margin-top:2rem;">
+    <a href="/players" class="btn btn-outline">View All Players →</a>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Player Database — Shreyas Auction 2026{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>🗄️ Player Database</h1>
+  <p>{{ total }} players found — Browse, filter and search all IPL auction players</p>
+</div>
+
+<!-- FILTERS -->
+<form method="GET" action="/players" id="filter-form">
+<div class="filters-bar" style="margin:0 1.5rem 1.5rem;max-width:1168px;">
+  <div class="filter-group" style="min-width:200px;flex:2;">
+    <span class="filter-label">Search Player</span>
+    <input type="text" name="search" value="{{ search }}" placeholder="e.g. Virat Kohli…" onchange="this.form.submit()"/>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Role</span>
+    <select name="role" onchange="this.form.submit()">
+      <option value="all" {% if role=='all' %}selected{% endif %}>All Roles</option>
+      <option value="bat"  {% if role=='bat'  %}selected{% endif %}>Batter</option>
+      <option value="bowl" {% if role=='bowl' %}selected{% endif %}>Bowler</option>
+      <option value="all"  {% if role=='all'  %}selected{% endif %}>All-Rounder</option>
+      <option value="wk"   {% if role=='wk'   %}selected{% endif %}>WK-Batter</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Nationality</span>
+    <select name="country" onchange="this.form.submit()">
+      <option value="all" {% if country=='all' %}selected{% endif %}>All Countries</option>
+      {% for c in countries %}
+      <option value="{{ c }}" {% if country==c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Sort By</span>
+    <select name="sort" onchange="this.form.submit()">
+      <option value="base_price"   {% if sort=='base_price'   %}selected{% endif %}>Base Price</option>
+      <option value="rating"       {% if sort=='rating'       %}selected{% endif %}>Rating</option>
+      <option value="ipl_matches"  {% if sort=='ipl_matches'  %}selected{% endif %}>Matches</option>
+      <option value="name"         {% if sort=='name'         %}selected{% endif %}>Name A-Z</option>
+    </select>
+  </div>
+  {% if search or role != 'all' or country != 'all' %}
+  <a href="/players" class="btn btn-outline btn-sm" style="margin-top:1.2rem;">✕ Clear</a>
+  {% endif %}
+</div>
+</form>
+
+{% set flags = {'India':'🇮🇳','Australia':'🇦🇺','England':'🏴󠁧󠁢󠁥󠁮󠁧󠁿','South Africa':'🇿🇦','New Zealand':'🇳🇿','West Indies':'🌴','Afghanistan':'🇦🇫','Sri Lanka':'🇱🇰','Pakistan':'🇵🇰','Zimbabwe':'🇿🇼','Singapore':'🇸🇬'} %}
+
+<!-- TABLE -->
+<div class="players-table-wrap" style="margin:0 1.5rem;">
+  <table class="players-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>PLAYER</th>
+        <th>ROLE</th>
+        <th>NATIONALITY</th>
+        <th>JERSEY</th>
+        <th>MATCHES</th>
+        <th>RUNS / WKTS</th>
+        <th>AVG</th>
+        <th>SR / ECON</th>
+        <th>RATING</th>
+        <th>BASE PRICE</th>
+        <th>TEAM</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in players %}
+      {% set stars = '⭐⭐⭐⭐⭐' if p.base_price >= 175 else ('⭐⭐⭐⭐' if p.base_price >= 120 else ('⭐⭐⭐' if p.base_price >= 70 else ('⭐⭐' if p.base_price >= 40 else '⭐'))) %}
+      <tr>
+        <td style="color:var(--muted);font-size:.78rem;">{{ (page-1)*20 + loop.index }}</td>
+        <td>
+          <a href="/player/{{ p.id }}">{{ p.name }}</a>
+          <div class="stars" style="font-size:.68rem;">{{ stars }}</div>
+        </td>
+        <td><span class="role-badge role-{{ p.role }}">{{ {'bat':'Batter','bowl':'Bowler','all':'All-Rounder','wk':'WK-Batter'}[p.role] }}</span></td>
+        <td>
+          <span class="player-row-flag">{{ flags.get(p.nationality,'🌐') }}</span>
+          <span style="font-size:.82rem;margin-left:.3rem;">{{ p.nationality }}</span>
+        </td>
+        <td class="col-num">#{{ p.jersey_number }}</td>
+        <td style="font-size:.85rem;">{{ p.ipl_matches or '—' }}</td>
+        <td style="font-size:.85rem;">
+          {% if p.role in ['bat','wk'] %}{{ p.ipl_runs or '—' }} runs
+          {% elif p.role == 'bowl' %}{{ p.ipl_wickets or '—' }} wkts
+          {% else %}{{ p.ipl_runs or '—' }}r / {{ p.ipl_wickets or '—' }}w{% endif %}
+        </td>
+        <td style="font-size:.82rem;">
+          {% if p.role in ['bat','wk','all'] %}{{ '%.1f'|format(p.batting_avg) if p.batting_avg else '—' }}
+          {% else %}{{ '%.1f'|format(p.bowling_avg) if p.bowling_avg else '—' }}{% endif %}
+        </td>
+        <td style="font-size:.82rem;">
+          {% if p.role in ['bat','wk'] %}{{ '%.1f'|format(p.strike_rate) if p.strike_rate else '—' }}
+          {% elif p.role == 'bowl' %}{{ '%.2f'|format(p.economy) if p.economy else '—' }}
+          {% else %}{{ '%.1f'|format(p.strike_rate) if p.strike_rate else '—' }}{% endif %}
+        </td>
+        <td class="col-rating">{{ p.rating }}</td>
+        <td class="col-price">₹{{ p.base_price // 10 }} Cr</td>
+        <td>
+          {% if p.team_short %}
+          <span style="font-family:'Bebas Neue';font-size:.85rem;background:{{ p.primary_color }}33;color:{{ p.primary_color }};padding:.1rem .4rem;border-radius:.2rem;">{{ p.team_short }}</span>
+          {% else %}<span style="color:var(--muted);font-size:.8rem;">Free Agent</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      {% if not players %}
+      <tr><td colspan="12" style="text-align:center;padding:2rem;color:var(--muted);">No players found matching your filters.</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+
+<!-- PAGINATION -->
+{% set total_pages = ((total - 1) // per + 1) %}
+{% if total_pages > 1 %}
+<div class="pagination">
+  {% if page > 1 %}
+  <a href="/players?page={{ page-1 }}&role={{ role }}&country={{ country }}&search={{ search }}&sort={{ sort }}" class="page-btn">← Prev</a>
+  {% endif %}
+  <span class="page-info">Page {{ page }} of {{ total_pages }} · {{ total }} players</span>
+  {% if page < total_pages %}
+  <a href="/players?page={{ page+1 }}&role={{ role }}&country={{ country }}&search={{ search }}&sort={{ sort }}" class="page-btn">Next →</a>
+  {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

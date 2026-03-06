@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ team.name }} — Shreyas Auction 2026{% endblock %}
+{% block content %}
+{% set flags = {'India':'🇮🇳','Australia':'🇦🇺','England':'🏴󠁧󠁢󠁥󠁮󠁧󠁿','South Africa':'🇿🇦','New Zealand':'🇳🇿','West Indies':'🌴','Afghanistan':'🇦🇫','Sri Lanka':'🇱🇰','Pakistan':'🇵🇰','Zimbabwe':'🇿🇼','Singapore':'🇸🇬'} %}
+{% set role_bg = {'bat':'#14532d','bowl':'#1e3a8a','all':'#581c87','wk':'#7f1d1d'} %}
+{% set role_text_col = {'bat':'#4ade80','bowl':'#60a5fa','all':'#c084fc','wk':'#f87171'} %}
+
+<!-- TEAM HERO -->
+<div style="background:{{ team.bg_gradient }};position:relative;z-index:1;">
+  <div class="team-detail-hero">
+    <div class="team-logo-big" style="background:rgba(0,0,0,.3);color:{{ team.text_color }};border-color:{{ team.text_color }}44;">{{ team.short_name }}</div>
+    <div>
+      <h1 style="font-family:'Bebas Neue';font-size:3rem;line-height:1;color:{{ team.text_color }};">{{ team.name }}</h1>
+      <div style="color:{{ team.text_color }};opacity:.8;font-size:.95rem;margin-top:.3rem;">📍 {{ team.city }} · Founded {{ team.founded }}
+        {% if team.titles > 0 %} · 🏆 {{ team.titles }} Title{{ 's' if team.titles != 1 }}{% endif %}</div>
+      <div style="display:flex;gap:2rem;margin-top:1rem;flex-wrap:wrap;">
+        <div><div style="font-family:'Orbitron';font-size:1.5rem;color:{{ team.text_color }};">{{ squad|length }}</div><div style="font-size:.7rem;opacity:.7;letter-spacing:.08rem;text-transform:uppercase;">Players</div></div>
+        <div><div style="font-family:'Orbitron';font-size:1.5rem;color:{{ team.text_color }};">{{ role_counts.get('bat',0) }}</div><div style="font-size:.7rem;opacity:.7;letter-spacing:.08rem;text-transform:uppercase;">Batters</div></div>
+        <div><div style="font-family:'Orbitron';font-size:1.5rem;color:{{ team.text_color }};">{{ role_counts.get('bowl',0) }}</div><div style="font-size:.7rem;opacity:.7;letter-spacing:.08rem;text-transform:uppercase;">Bowlers</div></div>
+        <div><div style="font-family:'Orbitron';font-size:1.5rem;color:{{ team.text_color }};">{{ role_counts.get('all',0) }}</div><div style="font-size:.7rem;opacity:.7;letter-spacing:.08rem;text-transform:uppercase;">All-Rounders</div></div>
+        <div><div style="font-family:'Orbitron';font-size:1.5rem;color:{{ team.text_color }};">{{ role_counts.get('wk',0) }}</div><div style="font-size:.7rem;opacity:.7;letter-spacing:.08rem;text-transform:uppercase;">WK-Batters</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SQUAD -->
+<div class="container">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.25rem;">
+    <h2 class="section-title" style="margin:0;">Full Squad</h2>
+    <div class="squad-filters">
+      <button class="squad-filter-btn active" onclick="filterSquad('all',this)">All</button>
+      <button class="squad-filter-btn" onclick="filterSquad('bat',this)">Batters</button>
+      <button class="squad-filter-btn" onclick="filterSquad('bowl',this)">Bowlers</button>
+      <button class="squad-filter-btn" onclick="filterSquad('all-round',this)">All-Rounders</button>
+      <button class="squad-filter-btn" onclick="filterSquad('wk',this)">WK-Batters</button>
+    </div>
+  </div>
+
+  {% if squad %}
+  <div class="squad-grid" id="squad-grid">
+    {% for p in squad %}
+    {% set stars = '⭐⭐⭐⭐⭐' if p.base_price >= 175 else ('⭐⭐⭐⭐' if p.base_price >= 120 else ('⭐⭐⭐' if p.base_price >= 70 else ('⭐⭐' if p.base_price >= 40 else '⭐'))) %}
+    <a href="/player/{{ p.id }}" class="squad-player-card" data-role="{{ p.role }}">
+      <div class="spc-jersey" style="background:linear-gradient(160deg,{{ role_bg[p.role] }},#000);border:1px solid {{ role_text_col[p.role] }}44;">
+        <div class="spc-jnum">{{ p.jersey_number }}</div>
+        <div class="spc-jflag">{{ flags.get(p.nationality,'🌐') }}</div>
+      </div>
+      <div class="spc-info">
+        <div class="spc-name">{{ p.name }}</div>
+        <span class="role-badge role-{{ p.role }}">{{ {'bat':'Batter','bowl':'Bowler','all':'All-Rounder','wk':'WK'}[p.role] }}</span>
+        <div class="spc-price">₹{{ p.base_price // 10 }} Cr &nbsp; <span style="font-size:.65rem;color:var(--muted);">{{ stars }}</span></div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card card-pad" style="text-align:center;color:var(--muted);">
+    <p>No players assigned to this team yet. <a href="/auction" style="color:var(--gold);">Run an auction!</a></p>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+function filterSquad(role, btn) {
+  document.querySelectorAll('.squad-filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.squad-player-card').forEach(card => {
+    const cr = card.dataset.role;
+    if (role === 'all') card.style.display = '';
+    else if (role === 'all-round') card.style.display = cr === 'all' ? '' : 'none';
+    else card.style.display = cr === role ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

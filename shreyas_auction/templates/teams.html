@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}IPL Teams — Shreyas Auction 2026{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>🏟️ IPL Teams</h1>
+  <p>All 10 franchises — view squads, budgets and team stats</p>
+</div>
+
+<div class="container" style="padding-top:.5rem;">
+  <div class="teams-grid">
+    {% for t in teams %}
+    <a href="/team/{{ t.id }}" class="team-card-full" style="background:{{ t.bg_gradient }};border-color:{{ t.secondary_color }}33;">
+      <div class="tcf-header">
+        <div class="tcf-logo" style="background:rgba(0,0,0,.3);color:{{ t.text_color }};border-color:{{ t.text_color }}44;">{{ t.short_name }}</div>
+        <div>
+          <div class="tcf-name" style="color:{{ t.text_color }};">{{ t.name }}</div>
+          <div class="tcf-city" style="color:{{ t.text_color }};">📍 {{ t.city }}</div>
+          {% if t.titles > 0 %}
+          <div class="tcf-titles" style="color:{{ t.text_color }};">🏆 {{ t.titles }} Title{{ 's' if t.titles != 1 }}</div>
+          {% else %}
+          <div class="tcf-titles" style="color:{{ t.text_color }};opacity:.6;">No titles yet</div>
+          {% endif %}
+        </div>
+      </div>
+      <div class="tcf-body">
+        <div class="tcf-stat">
+          <div class="tv" style="color:{{ t.text_color }};">{{ t.squad_count }}</div>
+          <div class="tl" style="color:{{ t.text_color }};">Squad Size</div>
+        </div>
+        <div class="tcf-stat">
+          <div class="tv" style="color:{{ t.text_color }};">{{ t.founded }}</div>
+          <div class="tl" style="color:{{ t.text_color }};">Founded</div>
+        </div>
+        <div class="tcf-stat">
+          <div class="tv" style="color:{{ t.text_color }};">₹{{ t.total_value // 10 }}Cr</div>
+          <div class="tl" style="color:{{ t.text_color }};">Squad Value</div>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

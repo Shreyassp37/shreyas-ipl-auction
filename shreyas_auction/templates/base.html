@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>{% block title %}Shreyas Auction 2026{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/main.css"/>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="navbar">
+  <a href="/" class="nav-brand">
+    <span class="brand-icon">🏏</span>
+    <span class="brand-text">SHREYAS <span class="brand-accent">AUCTION</span></span>
+    <span class="brand-year">2026</span>
+  </a>
+  <div class="nav-links">
+    <a href="/" class="nav-link {% if request.path=='/' %}active{% endif %}">Home</a>
+    <a href="/players" class="nav-link {% if '/player' in request.path %}active{% endif %}">Players</a>
+    <a href="/teams" class="nav-link {% if '/team' in request.path %}active{% endif %}">Teams</a>
+    <a href="/auction" class="nav-link {% if request.path=='/auction' %}active{% endif %}">Auction</a>
+    <a href="/history" class="nav-link {% if request.path=='/history' %}active{% endif %}">History</a>
+  </div>
+  <button class="nav-toggle" onclick="toggleNav()">☰</button>
+</nav>
+<div class="nav-mobile" id="nav-mobile">
+  <a href="/">Home</a><a href="/players">Players</a>
+  <a href="/teams">Teams</a><a href="/auction">Auction</a>
+  <a href="/history">History</a>
+</div>
+
+<!-- PAGE -->
+<main class="page-content">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <span class="footer-brand">🏏 Shreyas Auction Simulation 2026</span>
+    <span class="footer-copy">Built with Flask + SQLite</span>
+  </div>
+</footer>
+
+<script src="/static/js/main.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

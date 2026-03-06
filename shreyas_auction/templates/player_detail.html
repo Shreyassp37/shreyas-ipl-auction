@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ player.name }} — Shreyas Auction 2026{% endblock %}
+{% block content %}
+{% set flags = {'India':'🇮🇳','Australia':'🇦🇺','England':'🏴󠁧󠁢󠁥󠁮󠁧󠁿','South Africa':'🇿🇦','New Zealand':'🇳🇿','West Indies':'🌴','Afghanistan':'🇦🇫','Sri Lanka':'🇱🇰','Pakistan':'🇵🇰','Zimbabwe':'🇿🇼','Singapore':'🇸🇬'} %}
+{% set role_bg = {'bat':'#14532d','bowl':'#1e3a8a','all':'#581c87','wk':'#7f1d1d'} %}
+{% set role_text = {'bat':'#4ade80','bowl':'#60a5fa','all':'#c084fc','wk':'#f87171'} %}
+{% set stars = '⭐⭐⭐⭐⭐' if player.base_price >= 175 else ('⭐⭐⭐⭐' if player.base_price >= 120 else ('⭐⭐⭐' if player.base_price >= 70 else ('⭐⭐' if player.base_price >= 40 else '⭐'))) %}
+{% set star_label = 'ICON' if player.base_price >= 175 else ('STAR' if player.base_price >= 120 else ('GOOD' if player.base_price >= 70 else ('DECENT' if player.base_price >= 40 else 'BUDGET'))) %}
+
+<div style="padding:.75rem 1.5rem;max-width:1200px;margin:0 auto;">
+  <a href="/players" class="btn btn-outline btn-sm">← Back to Players</a>
+</div>
+
+<!-- HERO -->
+<div class="detail-hero">
+  <div class="detail-jersey" style="background:linear-gradient(160deg,{{ role_bg[player.role] }},#000);border:2px solid {{ role_text[player.role] }}44;">
+    <div class="dj-stripe" style="background:{{ role_text[player.role] }};"></div>
+    <div class="dj-num">{{ player.jersey_number }}</div>
+    <div class="dj-flag">{{ flags.get(player.nationality,'🌐') }}</div>
+  </div>
+  <div>
+    <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.4rem;">
+      <span style="font-size:1.1rem;">{{ flags.get(player.nationality,'🌐') }}</span>
+      <span style="font-size:.72rem;color:var(--muted);letter-spacing:.12rem;text-transform:uppercase;">{{ player.nationality }}</span>
+    </div>
+    <h1>{{ player.name }}</h1>
+    <div class="detail-meta">
+      <span class="role-badge role-{{ player.role }}">{{ {'bat':'Batter','bowl':'Bowler','all':'All-Rounder','wk':'WK-Batter'}[player.role] }}</span>
+      <span style="font-family:'Orbitron';font-size:.72rem;color:var(--muted);">#{{ player.jersey_number }}</span>
+      <span class="stars">{{ stars }}</span>
+      <span style="font-size:.75rem;color:var(--muted);">{{ star_label }}</span>
+      {% if player.team_short %}
+      <span style="font-family:'Bebas Neue';font-size:.95rem;background:{{ player.primary_color }}33;color:{{ player.primary_color }};padding:.2rem .6rem;border-radius:.3rem;">{{ player.team_short }} · {{ player.team_name }}</span>
+      {% else %}<span style="font-size:.82rem;color:var(--muted);">Free Agent</span>{% endif %}
+    </div>
+    <div class="detail-stats-grid">
+      <div class="stat-box"><div class="sv">{{ player.ipl_matches or '—' }}</div><div class="sl">Matches</div></div>
+      {% if player.ipl_runs %}<div class="stat-box"><div class="sv">{{ player.ipl_runs }}</div><div class="sl">IPL Runs</div></div>{% endif %}
+      {% if player.ipl_wickets %}<div class="stat-box"><div class="sv">{{ player.ipl_wickets }}</div><div class="sl">IPL Wickets</div></div>{% endif %}
+      {% if player.batting_avg %}<div class="stat-box"><div class="sv">{{ '%.1f'|format(player.batting_avg) }}</div><div class="sl">Bat Avg</div></div>{% endif %}
+      {% if player.bowling_avg %}<div class="stat-box"><div class="sv">{{ '%.1f'|format(player.bowling_avg) }}</div><div class="sl">Bowl Avg</div></div>{% endif %}
+      {% if player.strike_rate %}<div class="stat-box"><div class="sv">{{ '%.1f'|format(player.strike_rate) }}</div><div class="sl">Strike Rate</div></div>{% endif %}
+      {% if player.economy %}<div class="stat-box"><div class="sv">{{ '%.2f'|format(player.economy) }}</div><div class="sl">Economy</div></div>{% endif %}
+      <div class="stat-box"><div class="sv" style="color:var(--green);">{{ player.rating }}</div><div class="sl">Rating</div></div>
+      <div class="stat-box"><div class="sv">₹{{ player.base_price // 10 }}Cr</div><div class="sl">Base Price</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="detail-body">
+  <!-- Auction History -->
+  <div class="card">
+    <div class="card-pad" style="border-bottom:1px solid var(--border);">
+      <h3 style="font-family:'Bebas Neue';font-size:1.4rem;color:var(--gold);">📜 Auction History</h3>
+    </div>
+    <div class="card-pad">
+      {% if history %}
+      <table class="history-table">
+        <thead><tr><th>Auction</th><th>Year</th><th>Bought By</th><th>Price</th><th>Lot</th></tr></thead>
+        <tbody>
+          {% for h in history %}
+          <tr>
+            <td>{{ h.auction_name }}</td>
+            <td style="font-family:'Orbitron';font-size:.75rem;color:var(--muted);">{{ h.year }}</td>
+            <td><span style="font-family:'Bebas Neue';background:{{ h.primary_color }}33;color:{{ h.primary_color }};padding:.1rem .4rem;border-radius:.2rem;">{{ h.buyer_short }}</span></td>
+            <td style="font-family:'Orbitron';font-size:.8rem;color:var(--gold);">₹{{ h.price_paid // 10 }}Cr</td>
+            <td style="color:var(--muted);font-size:.8rem;">#{{ h.lot_number }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p style="color:var(--muted);font-size:.88rem;padding:.5rem 0;">No auction history yet. Run an auction to see results here.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Player Profile -->
+  <div class="card">
+    <div class="card-pad" style="border-bottom:1px solid var(--border);">
+      <h3 style="font-family:'Bebas Neue';font-size:1.4rem;color:var(--gold);">👤 Player Profile</h3>
+    </div>
+    <div class="card-pad">
+      <table style="width:100%;border-collapse:collapse;">
+        <tr style="border-bottom:1px solid var(--border);"><td style="padding:.55rem 0;color:var(--muted);font-size:.82rem;">Full Name</td><td style="padding:.55rem 0;font-weight:600;">{{ player.name }}</td></tr>
+        <tr style="border-bottom:1px solid var(--border);"><td style="padding:.55rem 0;color:var(--muted);font-size:.82rem;">Nationality</td><td style="padding:.55rem 0;">{{ flags.get(player.nationality,'🌐') }} {{ player.nationality }}</td></tr>
+        <tr style="border-bottom:1px solid var(--border);"><td style="padding:.55rem 0;color:var(--muted);font-size:.82rem;">Role</td><td style="padding:.55rem 0;"><span class="role-badge role-{{ player.role }}">{{ {'bat':'Batter','bowl':'Bowler','all':'All-Rounder','wk':'WK-Batter'}[player.role] }}</span></td></tr>
+        <tr style="border-bottom:1px solid var(--border);"><td style="padding:.55rem 0;color:var(--muted);font-size:.82rem;">Jersey #</td><td style="padding:.55rem 0;font-family:'Orbitron';font-size:.85rem;">#{{ player.jersey_number }}</td></tr>
+        <tr style="border-bottom:1px solid var(--border);"><td style="padding:.55rem 0;color:var(--muted);font-size:.82rem;">Base Price</td><td style="padding:.55rem 0;font-family:'Orbitron';font-size:.88rem;color:var(--gold);">₹{{ player.base_price // 10 }} Crore</td></tr>
+        <tr style="border-bottom:1px solid var(--border);"><td style="padding:.55rem 0;color:var(--muted);font-size:.82rem;">Rating</td><td style="padding:.55rem 0;font-family:'Orbitron';font-size:.88rem;color:var(--green);">{{ player.rating }} / 100</td></tr>
+        <tr><td style="padding:.55rem 0;color:var(--muted);font-size:.82rem;">Current Team</td><td style="padding:.55rem 0;">
+          {% if player.team_name %}{{ player.team_name }}{% else %}Free Agent{% endif %}
+        </td></tr>
+      </table>
+      <div style="margin-top:1.5rem;">
+        <a href="/auction" class="btn btn-gold btn-sm">🔨 Bid on This Player</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
